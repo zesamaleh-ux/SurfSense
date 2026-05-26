@@ -31,9 +31,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useLocaleContext } from "@/contexts/LocaleContext";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { usePlatform } from "@/hooks/use-platform";
 import { GITHUB_RELEASES_URL, usePrimaryDownload } from "@/lib/desktop-download-utils";
 import { APP_VERSION } from "@/lib/env-config";
@@ -138,7 +136,6 @@ export function SidebarUserProfile({
 	const t = useTranslations("sidebar");
 	const { locale, setLocale } = useLocaleContext();
 	const { isDesktop } = usePlatform();
-	const isDesktopViewport = useMediaQuery("(min-width: 768px)");
 	const { os, primary } = usePrimaryDownload();
 	const [isLoggingOut, setIsLoggingOut] = useState(false);
 	const bgColor = getUserAvatarColor(user.email);
@@ -146,7 +143,6 @@ export function SidebarUserProfile({
 	const displayName = user.name || user.email.split("@")[0];
 	const downloadUrl = primary?.url ?? GITHUB_RELEASES_URL;
 	const downloadLabel = t("download_for_os", { os });
-	const showDownloadCta = !isDesktop && isDesktopViewport;
 
 	const handleLanguageChange = (newLocale: "en" | "es" | "pt" | "hi" | "zh") => {
 		setLocale(newLocale);
@@ -171,33 +167,6 @@ export function SidebarUserProfile({
 		return (
 			<div className="w-full border-t px-1.5 py-2">
 				<div className="flex flex-col items-center gap-2">
-					{showDownloadCta && (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<Button
-									asChild
-									variant="ghost"
-									size="icon"
-									className="h-10 w-10 rounded-lg bg-muted hover:bg-accent"
-								>
-									<a
-										href={downloadUrl}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={downloadLabel}
-										onClick={() =>
-											trackDesktopDownloadClicked({ os, placement: "sidebar_collapsed" })
-										}
-									>
-										<Download className="h-4 w-4" strokeWidth={2.5} />
-									</a>
-								</Button>
-							</TooltipTrigger>
-							<TooltipContent side="right" sideOffset={8}>
-								{downloadLabel}
-							</TooltipContent>
-						</Tooltip>
-					)}
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<Button
@@ -363,23 +332,6 @@ export function SidebarUserProfile({
 	// Expanded view
 	return (
 		<div className="border-t">
-			{showDownloadCta && (
-				<Button
-					asChild
-					variant="ghost"
-					className="mx-2 mt-2 mb-1 h-10 w-[calc(100%-1rem)] justify-start gap-2 rounded-md bg-muted px-3 text-sm font-semibold hover:bg-accent"
-				>
-					<a
-						href={downloadUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						onClick={() => trackDesktopDownloadClicked({ os, placement: "sidebar_expanded" })}
-					>
-						<Download className="h-4 w-4" strokeWidth={2.5} />
-						{downloadLabel}
-					</a>
-				</Button>
-			)}
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
